@@ -1,6 +1,6 @@
 ---
 name: state-license-radar
-description: Run or extend the State License Radar CLI for newly licensed med-aesthetics practices, three outreach lanes, and PlusVibe drafts.
+description: Run or extend the State License Radar CLI for newly licensed med-aesthetics practices, three outreach lanes, and sequencer-ready drafts for Instantly, Smartlead, PlusVibe, or generic CSV.
 ---
 
 # State License Radar
@@ -17,7 +17,8 @@ python -m state_license_radar run \
   --baseline-maps-csv data/sample_baseline_maps.csv \
   --enrichment-csv data/sample_enrichment.csv \
   --reset-cache \
-  --as-of 2026-12-23
+  --as-of 2026-12-23 \
+  --sequencer instantly
 python -m state_license_radar lint outputs/email_drafts.csv
 pytest -q
 ```
@@ -29,9 +30,9 @@ If a state portal rate-limits, stay on `--sample` or `--input-csv`. Do not hamme
 - `outputs/new_practices_email_lane.csv`
 - `outputs/free_and_info_lane.csv` (keep gmail, yahoo, and info@ rows)
 - `outputs/no_website_call_list.csv`
-- `outputs/email_drafts.csv`
+- `outputs/email_drafts.csv` (Instantly.ai by default; pass `--sequencer smartlead|plusvibe|generic|all`)
 
-This project never sends email.
+Drafts import into Instantly.ai, Smartlead, PlusVibe, or any CSV-based sequencer. This project never sends email.
 
 ## Extending adapters
 

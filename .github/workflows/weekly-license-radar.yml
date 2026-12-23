@@ -29,7 +29,8 @@ jobs:
             --baseline-maps-csv data/sample_baseline_maps.csv \
             --enrichment-csv data/sample_enrichment.csv \
             --reset-cache \
-            --as-of 2026-12-23
+            --as-of 2026-12-23 \
+            --sequencer instantly
       - name: Lint drafts
         run: python -m state_license_radar lint outputs/email_drafts.csv
       - name: Unit tests

@@ -1,6 +1,6 @@
 # State License Radar
 
-Portable Python CLI for a med-aesthetics / local-SMB outbound playbook. It loads newly issued or recently transferred establishment licenses from Florida DBPR, Texas TDLR, and California DCA exports, drops practices already listed on a Google Maps or Overture baseline, enriches contact fields, splits three outreach lanes, and writes PlusVibe-ready drafts.
+Portable Python CLI for a med-aesthetics / local-SMB outbound playbook. It loads newly issued or recently transferred establishment licenses from Florida DBPR, Texas TDLR, and California DCA exports, drops practices already listed on a Google Maps or Overture baseline, enriches contact fields, splits three outreach lanes, and writes sequencer-ready drafts for Instantly.ai, Smartlead, PlusVibe, or any CSV-based sequencer.
 
 The tool is draft-only. It never sends email.
 
@@ -11,7 +11,7 @@ The tool is draft-only. It never sends email.
 | `outputs/new_practices_email_lane.csv` | Custom-domain emails |
 | `outputs/free_and_info_lane.csv` | `gmail.com`, `yahoo.com`, and `info@` addresses, preserved and flagged |
 | `outputs/no_website_call_list.csv` | Phone present, no website yet |
-| `outputs/email_drafts.csv` | PlusVibe-ready subject and body drafts |
+| `outputs/email_drafts.csv` | Sequencer-ready subject and body drafts (`--sequencer`, default Instantly.ai) |
 | `state/seen.db` | SQLite cache of license records already processed |
 
 ## Quick start
@@ -28,7 +28,8 @@ python -m state_license_radar run \
   --baseline-maps-csv data/sample_baseline_maps.csv \
   --enrichment-csv data/sample_enrichment.csv \
   --reset-cache \
-  --as-of 2026-12-23
+  --as-of 2026-12-23 \
+  --sequencer instantly
 
 python -m state_license_radar lint outputs/email_drafts.csv
 pytest -q
@@ -52,7 +53,20 @@ python -m state_license_radar run \
 4. **Maps diff** uses normalized practice name plus city or ZIP against `--baseline-maps-csv`.
 5. **Enrichment** fills website, domain, phone, and email from `--enrichment-csv`. If `FIRECRAWL_API_KEY` is set, Firecrawl v2 search fills remaining gaps.
 6. **Lane split** writes the three CSVs above.
-7. **Copy generation** writes drafts that talk about booking, intake, and follow-up setup for newer med spas. A built-in linter blocks emoji, em/en dashes, `$` before prices, and source-leak phrases.
+7. **Copy generation** writes drafts that talk about booking, intake, and follow-up setup for newer med spas. `--sequencer` formats `email_drafts.csv` for Instantly.ai, Smartlead, PlusVibe, or a generic CSV import. A built-in linter blocks emoji, em/en dashes, `$` before prices, and source-leak phrases.
+
+## Sequencer exports
+
+`--sequencer` accepts `instantly` (default), `smartlead`, `plusvibe`, `generic`, or `all`.
+
+| Sequencer | Standard headers | Custom / extra columns |
+| --- | --- | --- |
+| Instantly.ai | `email`, `first_name`, `last_name`, `company_name`, `website`, `subject`, `body` | `city`, `state`, `phone`, `lane` |
+| Smartlead | `email`, `first_name`, `last_name`, `company_name`, `website`, `phone_number`, `location` | `subject`, `body`, `city`, `state`, `lane` |
+| PlusVibe | `email`, `first_name`, `last_name`, `company_name`, `city`, `state`, `phone`, `website` | `lane`, `subject`, `body`, `lint_status` |
+| Generic CSV | `email`, `first_name`, `last_name`, `company_name`, `website`, `phone`, `city`, `state`, `subject`, `body` | `lane`, `lint_status` |
+
+`--sequencer all` writes `email_drafts.csv` in the Instantly layout and also writes `email_drafts_instantly.csv`, `email_drafts_smartlead.csv`, `email_drafts_plusvibe.csv`, and `email_drafts_generic.csv`. Import the file into your sequencer yourself. This tool never sends email.
 
 ## State sources
 

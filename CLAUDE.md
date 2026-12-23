@@ -12,7 +12,7 @@ This repository is a portable Python CLI for the State Licensing and Registry Ra
 - `src/state_license_radar/enrich.py`: offline CSV enrichment and optional Firecrawl v2 lookup
 - `src/state_license_radar/lanes.py`: three outreach lanes
 - `src/state_license_radar/cache.py`: SQLite `state/seen.db`
-- `src/state_license_radar/copygen.py` and `linter.py`: PlusVibe drafts and copy guardrails
+- `src/state_license_radar/copygen.py`, `sequencer.py`, and `linter.py`: sequencer-agnostic drafts and copy guardrails
 - `src/state_license_radar/cli.py`: CLI entrypoint
 
 ## Adapter pattern
@@ -34,16 +34,22 @@ pip install -e ".[dev]"
 python -m state_license_radar run --sample --state ALL \
   --baseline-maps-csv data/sample_baseline_maps.csv \
   --enrichment-csv data/sample_enrichment.csv \
-  --reset-cache --as-of 2026-12-23
+  --reset-cache --as-of 2026-12-23 --sequencer instantly
+
+python -m state_license_radar run --sample --sequencer all --reset-cache --as-of 2026-12-23 \
+  --baseline-maps-csv data/sample_baseline_maps.csv \
+  --enrichment-csv data/sample_enrichment.csv
 
 python -m state_license_radar run --state TX --input-csv path/to/tdlr.csv \
-  --baseline-maps-csv path/to/maps.csv
+  --baseline-maps-csv path/to/maps.csv --sequencer smartlead
 
 python -m state_license_radar lint outputs/email_drafts.csv
 pytest -q
 ```
 
-Useful flags: `--fetch`, `--since-days`, `--include-seen`, `--reset-cache`, `--output-dir`, `--cache-path`.
+Useful flags: `--fetch`, `--since-days`, `--include-seen`, `--reset-cache`, `--output-dir`, `--cache-path`, `--sequencer instantly|smartlead|plusvibe|generic|all`.
+
+Draft CSVs are compatible with Instantly.ai, Smartlead, PlusVibe, and any CSV-based sequencer. Default export is Instantly.ai.
 
 ## Environment
 
@@ -68,4 +74,4 @@ Run the linter after any copy change.
 
 ## Tests
 
-`pytest -q` covers adapters, Maps diffing, the three contact lanes, SQLite dedup, copy generation, and the linter. Keep sample dates compatible with `--as-of 2026-12-23` or update both together.
+`pytest -q` covers adapters, Maps diffing, the three contact lanes, SQLite dedup, copy generation, sequencer CSV layouts, and the linter. Keep sample dates compatible with `--as-of 2026-12-23` or update both together.

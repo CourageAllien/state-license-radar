@@ -1,31 +1,17 @@
-"""PlusVibe-ready draft generation. Never sends email."""
+"""Sequencer-agnostic draft generation. Never sends email."""
 
 from __future__ import annotations
 
 from state_license_radar.linter import lint_draft
 from state_license_radar.models import EnrichedPractice
 from state_license_radar.normalize import first_last_name
+from state_license_radar.sequencer import GENERIC_FIELDS as DRAFT_FIELDS
 
 STATE_NAMES = {
     "FL": "Florida",
     "TX": "Texas",
     "CA": "California",
 }
-
-DRAFT_FIELDS = [
-    "email",
-    "first_name",
-    "last_name",
-    "company_name",
-    "city",
-    "state",
-    "phone",
-    "website",
-    "lane",
-    "subject",
-    "body",
-    "lint_status",
-]
 
 
 def _state_label(code: str) -> str:

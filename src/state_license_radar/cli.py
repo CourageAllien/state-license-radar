@@ -17,7 +17,8 @@ def build_parser() -> argparse.ArgumentParser:
         prog="state-license-radar",
         description=(
             "Find newly licensed med-aesthetics practices, split outreach lanes, "
-            "and write PlusVibe-ready drafts. Draft-only: this tool never sends email."
+            "and write sequencer-ready drafts for Instantly, Smartlead, PlusVibe, "
+            "or any CSV sequencer. Draft-only: this tool never sends email."
         ),
     )
     sub = parser.add_subparsers(dest="command")
@@ -44,6 +45,12 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--include-seen", action="store_true", help="Do not skip licenses already in SQLite")
     run.add_argument("--reset-cache", action="store_true", help="Clear the SQLite seen cache before running")
     run.add_argument("--as-of", help="Override today's date (YYYY-MM-DD) for reproducible runs")
+    run.add_argument(
+        "--sequencer",
+        default="instantly",
+        choices=["instantly", "smartlead", "plusvibe", "generic", "all"],
+        help="Draft CSV layout (default: instantly). Use 'all' to write every format.",
+    )
 
     lint = sub.add_parser("lint", help="Lint a drafts CSV without sending anything")
     lint.add_argument("path", nargs="?", default="outputs/email_drafts.csv")
@@ -92,6 +99,7 @@ def main(argv: list[str] | None = None) -> int:
             include_seen=args.include_seen,
             reset_cache=args.reset_cache,
             as_of=_parse_as_of(args.as_of),
+            sequencer=args.sequencer,
         )
     except Exception as exc:  # noqa: BLE001 - CLI surface
         print(f"error: {exc}", file=sys.stderr)
@@ -101,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
         "Radar run complete: "
         f"loaded={result.loaded} unseen={result.unseen} unlisted={result.unlisted} "
         f"email_lane={result.email_lane} free_and_info={result.free_lane} "
-        f"call_list={result.call_lane} drafts={result.drafts}"
+        f"call_list={result.call_lane} drafts={result.drafts} sequencer={args.sequencer}"
     )
     for label, path in result.outputs.items():
         print(f"  {label}: {path}")

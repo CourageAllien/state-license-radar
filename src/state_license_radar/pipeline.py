@@ -10,7 +10,8 @@ from pathlib import Path
 
 from state_license_radar.adapters import get_adapter, resolve_states
 from state_license_radar.cache import SeenCache
-from state_license_radar.copygen import DRAFT_FIELDS, generate_drafts
+from state_license_radar.copygen import generate_drafts
+from state_license_radar.sequencer import export_targets, fields_for, format_drafts, resolve_sequencer
 from state_license_radar.csvutil import write_csv
 from state_license_radar.enrich import enrich_record, load_enrichment_csv
 from state_license_radar.lanes import CALL_LANE, EMAIL_LANE, FREE_LANE, split_lanes
@@ -83,9 +84,11 @@ def run_pipeline(
     reset_cache: bool = False,
     as_of: date | None = None,
     mark_seen: bool = True,
+    sequencer: str = "instantly",
 ) -> PipelineResult:
     load_dotenv()
     as_of = as_of or date.today()
+    sequencer = resolve_sequencer(sequencer)
     states = resolve_states(state)
     if input_csv and len(states) != 1:
         raise ValueError("--input-csv requires a single --state (FL, TX, or CA).")
@@ -146,7 +149,13 @@ def run_pipeline(
         write_csv(paths[EMAIL_LANE], [item.to_row() for item in buckets[EMAIL_LANE]], LANE_FIELDS)
         write_csv(paths[FREE_LANE], [item.to_row() for item in buckets[FREE_LANE]], LANE_FIELDS)
         write_csv(paths[CALL_LANE], [item.to_row() for item in buckets[CALL_LANE]], LANE_FIELDS)
-        write_csv(paths["drafts"], drafts, DRAFT_FIELDS)
+        primary = "instantly" if sequencer == "all" else sequencer
+        write_csv(paths["drafts"], format_drafts(drafts, primary), fields_for(primary))
+        if sequencer == "all":
+            for name in export_targets("all"):
+                extra = str(out / f"email_drafts_{name}.csv")
+                write_csv(extra, format_drafts(drafts, name), fields_for(name))
+                paths[f"drafts_{name}"] = extra
         Path(paths["summary"]).write_text(
             json.dumps(
                 {
@@ -159,6 +168,7 @@ def run_pipeline(
                     "no_website_call_list": result.call_lane,
                     "drafts": result.drafts,
                     "lint_failures": result.lint_failures,
+                    "sequencer": sequencer,
                     "as_of": as_of.isoformat(),
                 },
                 indent=2,
