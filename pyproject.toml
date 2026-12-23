@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "state-license-radar"
+version = "0.1.0"
+description = "Portable CLI that tracks newly licensed med-aesthetics practices and drafts local-market outreach."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Courage Allien" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+state-license-radar = "state_license_radar.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
